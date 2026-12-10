@@ -1,0 +1,49 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "run-viewer",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/Scripts/python",
+            "args": ["${workspaceFolder}/main.py", "${workspaceFolder}/circuits/13Bus/IEEE13Nodeckt.dss"],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always"
+            }
+        },
+        {
+            "label": "test",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/Scripts/python",
+            "args": ["-m", "pytest", "${workspaceFolder}/tests", "-v"],
+            "group": "test",
+            "presentation": {
+                "echo": true,
+                "reveal": "always"
+            }
+        },
+        {
+            "label": "selfcheck",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/Scripts/python",
+            "args": ["${workspaceFolder}/main.py", "--selfcheck", "${workspaceFolder}/circuits/13Bus/IEEE13Nodeckt.dss"],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always"
+            }
+        },
+        {
+            "label": "build-exe",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/Scripts/python -m PyInstaller",
+            "args": ["--noconfirm", "--clean", "${workspaceFolder}/CircuitViewer.spec"],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always"
+            }
+        }
+    ]
+}

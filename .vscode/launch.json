@@ -1,0 +1,41 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Circuit Viewer",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "console": "integratedTerminal",
+            "args": ["circuits/13Bus/IEEE13Nodeckt.dss"],
+            "justMyCode": false
+        },
+        {
+            "name": "Tests: Suite",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            "name": "Tests: GUI Lifecycle (Offscreen)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests/test_gui_lifecycle.py", "-v"],
+            "console": "integratedTerminal",
+            "env": {"QT_QPA_PLATFORM": "offscreen"},
+            "justMyCode": false
+        },
+        {
+            "name": "Self-Check",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "args": ["--selfcheck", "circuits/13Bus/IEEE13Nodeckt.dss"],
+            "console": "integratedTerminal",
+            "justMyCode": false
+        }
+    ]
+}

@@ -1,0 +1,10 @@
+opendssdirect.py>=0.9.4
+httpx
+mcp>=2
+Pillow
+numpy>=2.0
+networkx>=3.0
+plotly>=5.0
+pytest>=8.0
+PySide6>=6.5
+pydantic>=2

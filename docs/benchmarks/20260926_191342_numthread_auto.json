@@ -1,0 +1,261 @@
+{
+  "timestamp": "20260926_191342",
+  "label": "numthread_auto",
+  "model": "qwen2.5-coder:7b",
+  "prompt": "Load the 13 bus feeder and tell me about voltage violations",
+  "num_runs": 3,
+  "host_info": {
+    "logical_cpus": 16,
+    "physical_cpus": 12,
+    "total_ram_bytes": 16802754560,
+    "note": "Logical CPU count via os.cpu_count(); physical core count and total RAM via the shared detect_hardware() Win32 ctypes probe (no subprocess)."
+  },
+  "model_options": {},
+  "keep_alive": "30m",
+  "warmup_excluded": [
+    {
+      "load_duration_s": 12.621,
+      "total_duration_s": 89.122,
+      "prompt_eval_count": 42,
+      "eval_count": 463
+    }
+  ],
+  "aggregates": {
+    "wall_clock_time_s": {
+      "mean": 55.9653,
+      "median": 51.3694,
+      "min": 51.1689,
+      "max": 65.3577
+    },
+    "time_to_first_token_s": {
+      "mean": 6.5198,
+      "median": 2.3813,
+      "min": 2.3495,
+      "max": 14.8287
+    },
+    "eval_tokens_per_sec": {
+      "mean": 5.8433,
+      "median": 5.91,
+      "min": 5.7,
+      "max": 5.92
+    },
+    "round_trip_count": {
+      "mean": 2.0,
+      "median": 2.0,
+      "min": 2.0,
+      "max": 2.0
+    }
+  },
+  "runs": [
+    {
+      "run_index": 1,
+      "wall_clock_time_s": 65.3577,
+      "time_to_first_token_s": 14.8287,
+      "round_trip_count": 2,
+      "tool_sequence": [
+        "load_circuit",
+        "solve_powerflow",
+        "get_all_bus_voltages"
+      ],
+      "total_eval_tokens": 167,
+      "total_prompt_tokens": 1628,
+      "ollama_eval_tokens_per_sec": 5.7,
+      "round_trips": [
+        {
+          "round_trip": 1,
+          "wall_duration_s": 26.4653,
+          "time_to_first_token_s": 14.8287,
+          "total_duration_ns": 24408029600,
+          "load_duration_ns": 28134000,
+          "prompt_eval_count": 434,
+          "prompt_eval_duration_ns": 12707784000,
+          "prompt_eval_tps": 34.15,
+          "eval_count": 66,
+          "eval_duration_ns": 11637169000,
+          "eval_tps": 5.67,
+          "tool_calls_detected": [
+            "load_circuit",
+            "solve_powerflow",
+            "get_all_bus_voltages"
+          ]
+        },
+        {
+          "round_trip": 2,
+          "wall_duration_s": 38.6903,
+          "time_to_first_token_s": 21.0232,
+          "total_duration_ns": 38688993300,
+          "load_duration_ns": 4923000,
+          "prompt_eval_count": 1194,
+          "prompt_eval_duration_ns": 21006118000,
+          "prompt_eval_tps": 56.84,
+          "eval_count": 101,
+          "eval_duration_ns": 17667306000,
+          "eval_tps": 5.72,
+          "tool_calls_detected": []
+        }
+      ],
+      "memory_info": [
+        {
+          "name": "qwen2.5-coder:7b",
+          "model": "qwen2.5-coder:7b",
+          "size": 5062566870,
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "7.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-09-26T19:41:49.5624072+05:00",
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "final_answer": "The power flow solution has converged successfully. The bus with the lowest voltage is bus 611 at 0.9608 pu, and the bus with the highest voltage is bus rg60 at 1.056 pu. There is one voltage violation, which is an overvoltage on bus rg60 at 1.056 pu. All other buses are within the acceptable voltage range of 0.95 to 1.05 pu."
+    },
+    {
+      "run_index": 2,
+      "wall_clock_time_s": 51.1689,
+      "time_to_first_token_s": 2.3495,
+      "round_trip_count": 2,
+      "tool_sequence": [
+        "load_circuit",
+        "solve_powerflow",
+        "get_all_bus_voltages"
+      ],
+      "total_eval_tokens": 167,
+      "total_prompt_tokens": 1628,
+      "ollama_eval_tokens_per_sec": 5.91,
+      "round_trips": [
+        {
+          "round_trip": 1,
+          "wall_duration_s": 12.8733,
+          "time_to_first_token_s": 2.3495,
+          "total_duration_ns": 10812241600,
+          "load_duration_ns": 7578700,
+          "prompt_eval_count": 434,
+          "prompt_eval_duration_ns": 231629000,
+          "prompt_eval_tps": 1873.69,
+          "eval_count": 66,
+          "eval_duration_ns": 10523964000,
+          "eval_tps": 6.27,
+          "tool_calls_detected": [
+            "load_circuit",
+            "solve_powerflow",
+            "get_all_bus_voltages"
+          ]
+        },
+        {
+          "round_trip": 2,
+          "wall_duration_s": 38.2613,
+          "time_to_first_token_s": 20.5453,
+          "total_duration_ns": 38259750700,
+          "load_duration_ns": 12723700,
+          "prompt_eval_count": 1194,
+          "prompt_eval_duration_ns": 20519006000,
+          "prompt_eval_tps": 58.19,
+          "eval_count": 101,
+          "eval_duration_ns": 17716107000,
+          "eval_tps": 5.7,
+          "tool_calls_detected": []
+        }
+      ],
+      "memory_info": [
+        {
+          "name": "qwen2.5-coder:7b",
+          "model": "qwen2.5-coder:7b",
+          "size": 5062566870,
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "7.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-09-26T19:42:44.8382355+05:00",
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "final_answer": "The power flow solution has converged successfully. The bus with the lowest voltage is bus 611 at 0.9608 pu, and the bus with the highest voltage is bus rg60 at 1.056 pu. There is one voltage violation, which is an overvoltage on bus rg60 at 1.056 pu. All other buses are within the acceptable voltage range of 0.95 to 1.05 pu."
+    },
+    {
+      "run_index": 3,
+      "wall_clock_time_s": 51.3694,
+      "time_to_first_token_s": 2.3813,
+      "round_trip_count": 2,
+      "tool_sequence": [
+        "load_circuit",
+        "solve_powerflow",
+        "get_all_bus_voltages"
+      ],
+      "total_eval_tokens": 167,
+      "total_prompt_tokens": 1628,
+      "ollama_eval_tokens_per_sec": 5.92,
+      "round_trips": [
+        {
+          "round_trip": 1,
+          "wall_duration_s": 13.2214,
+          "time_to_first_token_s": 2.3813,
+          "total_duration_ns": 11156016800,
+          "load_duration_ns": 5946300,
+          "prompt_eval_count": 434,
+          "prompt_eval_duration_ns": 298848000,
+          "prompt_eval_tps": 1452.24,
+          "eval_count": 66,
+          "eval_duration_ns": 10840481000,
+          "eval_tps": 6.09,
+          "tool_calls_detected": [
+            "load_circuit",
+            "solve_powerflow",
+            "get_all_bus_voltages"
+          ]
+        },
+        {
+          "round_trip": 2,
+          "wall_duration_s": 38.1129,
+          "time_to_first_token_s": 20.7268,
+          "total_duration_ns": 38111073400,
+          "load_duration_ns": 7106900,
+          "prompt_eval_count": 1194,
+          "prompt_eval_duration_ns": 20706764000,
+          "prompt_eval_tps": 57.66,
+          "eval_count": 101,
+          "eval_duration_ns": 17386196000,
+          "eval_tps": 5.81,
+          "tool_calls_detected": []
+        }
+      ],
+      "memory_info": [
+        {
+          "name": "qwen2.5-coder:7b",
+          "model": "qwen2.5-coder:7b",
+          "size": 5062566870,
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "7.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-09-26T19:43:40.4729678+05:00",
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "final_answer": "The power flow solution has converged successfully. The bus with the lowest voltage is bus 611 at 0.9608 pu, and the bus with the highest voltage is bus rg60 at 1.056 pu. There is one voltage violation, which is an overvoltage on bus rg60 at 1.056 pu. All other buses are within the acceptable voltage range of 0.95 to 1.05 pu."
+    }
+  ]
+}

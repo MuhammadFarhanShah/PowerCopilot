@@ -1,0 +1,101 @@
+# Ported from opendss-designer tests/test_schema_fixture.py (v0.6.0). See tests/designer/README.md.
+"""Schema-drift guard for circuit node and edge formats."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from core.designer.compiler import compile_circuit
+from core.designer.model import NODE_TERMINALS, Circuit
+from core.designer.validate import validate
+
+FIXTURE = Path(__file__).parent / "fixtures" / "full-circuit.oneline.json"
+GROUND_FIXTURE = Path(__file__).parent / "fixtures" / "ground-node.oneline.json"
+
+
+@pytest.fixture()
+def fixture_json() -> dict:
+    return json.loads(FIXTURE.read_text(encoding="utf-8"))
+
+
+@pytest.fixture()
+def ground_fixture_json() -> dict:
+    return json.loads(GROUND_FIXTURE.read_text(encoding="utf-8"))
+
+
+def test_fixture_covers_every_type(fixture_json, ground_fixture_json):
+    """Keep the fixture honest: it must exercise the full schema."""
+    node_types = ({n["type"] for n in fixture_json["nodes"]}
+                  | {n["type"] for n in ground_fixture_json["nodes"]})
+    edge_types = ({e["type"] for e in fixture_json["edges"]}
+                  | {e["type"] for e in ground_fixture_json["edges"]})
+    from core.designer import model
+
+    assert node_types == set(model.NodeType.__args__)  # type: ignore[attr-defined]
+    assert edge_types == set(model.EdgeType.__args__)  # type: ignore[attr-defined]
+    assert any(e.get("waypoints") for e in fixture_json["edges"])
+    assert fixture_json["busNames"]
+    assert fixture_json["loadShapes"]
+    assert fixture_json["lineCodes"]
+    assert fixture_json["passthrough"]
+    assert fixture_json["comments"]
+    assert any(e["params"].get("linecode") in fixture_json["lineCodes"]
+               for e in fixture_json["edges"])
+
+
+def test_ground_fixture_validates_and_compiles(ground_fixture_json):
+    circuit = Circuit.model_validate(ground_fixture_json)
+    assert not [i for i in validate(circuit) if i.severity == "error"]
+    result = compile_circuit(circuit)
+    assert not [i for i in result.issues if i.severity == "error"]
+    assert "conn=wye" in "\n".join(result.commands).lower()
+
+
+def test_fixture_validates_and_round_trips(fixture_json):
+    circuit = Circuit.model_validate(fixture_json)
+    dumped = circuit.model_dump(mode="json")
+    # Everything the frontend sent must survive the model unchanged.
+    assert dumped["version"] == fixture_json["version"]
+    assert dumped["name"] == fixture_json["name"]
+    assert dumped["busNames"] == fixture_json["busNames"]
+    assert dumped["loadShapes"] == fixture_json["loadShapes"]
+    assert dumped["lineCodes"] == fixture_json["lineCodes"]
+    assert dumped["tccCurves"] == fixture_json["tccCurves"]
+    assert dumped["passthrough"] == fixture_json["passthrough"]
+    assert dumped["comments"] == fixture_json["comments"]
+    assert dumped["nodes"] == [
+        {**n, "height": None} for n in fixture_json["nodes"]
+    ], "node round trip drifted (height is backend-optional and absent in exports)"
+    assert dumped["edges"] == fixture_json["edges"]
+
+
+def test_fixture_compiles_cleanly(fixture_json):
+    circuit = Circuit.model_validate(fixture_json)
+    assert not [i for i in validate(circuit) if i.severity == "error"]
+    res = compile_circuit(circuit)
+    assert not [i for i in res.issues if i.severity == "error"]
+    # One command per element at minimum: circuit vsource, transformer,
+    # line, breaker (as a switch line), load.
+    joined = "\n".join(res.commands)
+    for fragment in ("new circuit.", "new transformer.t1", "new line.ln1",
+                     "new linecode.mtx601", "linecode=mtx601",
+                     "new line.brk1", "new load.load1",
+                     "new capacitor.cap1", "new generator.gen1",
+                     "new loadshape.day24", "new loadshape.sun24",
+                     "new pvsystem.pv1", "new storage.bat1",
+                     "new transformer.reg1", "new regcontrol.reg1",
+"new fuse.fu1", "new recloser.rec1", "new relay.rly1",
+                      "new reactor.rct1",
+                      "new monitor.m1 element=line.ln1"):
+        assert fragment in joined.lower()
+
+
+def test_node_terminals_matches_node_types():
+    """Every fixed-terminal node type must declare its handles (busbars are
+    dynamic and deliberately absent)."""
+    from core.designer import model
+
+    expected = set(model.NodeType.__args__) - {"busbar"}  # type: ignore[attr-defined]
+    assert set(NODE_TERMINALS) == expected

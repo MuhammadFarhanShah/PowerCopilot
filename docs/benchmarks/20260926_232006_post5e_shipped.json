@@ -1,0 +1,252 @@
+{
+  "timestamp": "20260926_232006",
+  "label": "post5e_shipped",
+  "model": "qwen2.5-coder:7b",
+  "prompt": "Load the 13 bus feeder and tell me about voltage violations",
+  "num_runs": 3,
+  "host_info": {
+    "logical_cpus": 16,
+    "physical_cpus": 12,
+    "total_ram_bytes": 16802754560,
+    "note": "Logical CPU count via os.cpu_count(); physical core count and total RAM via the shared detect_hardware() Win32 ctypes probe (no subprocess)."
+  },
+  "model_options": {
+    "num_ctx": 8192,
+    "num_predict": 512
+  },
+  "keep_alive": "30m",
+  "warmup_excluded": [
+    {
+      "load_duration_s": 29.535,
+      "total_duration_s": 156.352,
+      "prompt_eval_count": 42,
+      "eval_count": 463
+    }
+  ],
+  "aggregates": {
+    "wall_clock_time_s": {
+      "mean": 82.358,
+      "median": 76.2338,
+      "min": 74.2929,
+      "max": 96.5473
+    },
+    "time_to_first_token_s": {
+      "mean": 9.6266,
+      "median": 3.5173,
+      "min": 2.7281,
+      "max": 22.6344
+    },
+    "eval_tokens_per_sec": {
+      "mean": 3.0567,
+      "median": 3.01,
+      "min": 2.99,
+      "max": 3.17
+    },
+    "round_trip_count": {
+      "mean": 2.0,
+      "median": 2.0,
+      "min": 2.0,
+      "max": 2.0
+    }
+  },
+  "runs": [
+    {
+      "run_index": 1,
+      "wall_clock_time_s": 96.5473,
+      "time_to_first_token_s": 22.6344,
+      "round_trip_count": 2,
+      "tool_sequence": [
+        "load_solve_getvoltages"
+      ],
+      "total_eval_tokens": 147,
+      "total_prompt_tokens": 1702,
+      "ollama_eval_tokens_per_sec": 3.01,
+      "round_trips": [
+        {
+          "round_trip": 1,
+          "wall_duration_s": 36.0706,
+          "time_to_first_token_s": 22.6344,
+          "total_duration_ns": 33982398500,
+          "load_duration_ns": 66505700,
+          "prompt_eval_count": 547,
+          "prompt_eval_duration_ns": 20182919000,
+          "prompt_eval_tps": 27.1,
+          "eval_count": 41,
+          "eval_duration_ns": 13416818000,
+          "eval_tps": 3.06,
+          "tool_calls_detected": [
+            "load_solve_getvoltages"
+          ]
+        },
+        {
+          "round_trip": 2,
+          "wall_duration_s": 59.0932,
+          "time_to_first_token_s": 23.6144,
+          "total_duration_ns": 59088107600,
+          "load_duration_ns": 58057100,
+          "prompt_eval_count": 1155,
+          "prompt_eval_duration_ns": 23137064000,
+          "prompt_eval_tps": 49.92,
+          "eval_count": 106,
+          "eval_duration_ns": 35473534000,
+          "eval_tps": 2.99,
+          "tool_calls_detected": []
+        }
+      ],
+      "memory_info": [
+        {
+          "name": "qwen2.5-coder:7b",
+          "model": "qwen2.5-coder:7b",
+          "size": 5455793356,
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "7.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-09-26T23:47:11.7398783+05:00",
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "final_answer": "The 13-bus feeder has been loaded and the power flow has been solved. The system has converged in 2 iterations. The total load is 3466.0 kilowatts, with losses of 112.39 kilowatts. The voltage at bus \"rg60\" is 1.056 pu, which is an overvoltage violation. All other buses are within the acceptable voltage range of 0.95 to 1.05 pu."
+    },
+    {
+      "run_index": 2,
+      "wall_clock_time_s": 74.2929,
+      "time_to_first_token_s": 2.7281,
+      "round_trip_count": 2,
+      "tool_sequence": [
+        "load_solve_getvoltages"
+      ],
+      "total_eval_tokens": 145,
+      "total_prompt_tokens": 1702,
+      "ollama_eval_tokens_per_sec": 3.17,
+      "round_trips": [
+        {
+          "round_trip": 1,
+          "wall_duration_s": 14.9401,
+          "time_to_first_token_s": 2.7281,
+          "total_duration_ns": 12873127400,
+          "load_duration_ns": 30028400,
+          "prompt_eval_count": 547,
+          "prompt_eval_duration_ns": 415022000,
+          "prompt_eval_tps": 1318.0,
+          "eval_count": 41,
+          "eval_duration_ns": 12211815000,
+          "eval_tps": 3.36,
+          "tool_calls_detected": [
+            "load_solve_getvoltages"
+          ]
+        },
+        {
+          "round_trip": 2,
+          "wall_duration_s": 59.2828,
+          "time_to_first_token_s": 25.7022,
+          "total_duration_ns": 59280780200,
+          "load_duration_ns": 9785800,
+          "prompt_eval_count": 1155,
+          "prompt_eval_duration_ns": 25657767000,
+          "prompt_eval_tps": 45.02,
+          "eval_count": 104,
+          "eval_duration_ns": 33582050000,
+          "eval_tps": 3.1,
+          "tool_calls_detected": []
+        }
+      ],
+      "memory_info": [
+        {
+          "name": "qwen2.5-coder:7b",
+          "model": "qwen2.5-coder:7b",
+          "size": 5455793356,
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "7.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-09-26T23:48:38.0003567+05:00",
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "final_answer": "The 13-bus feeder has been loaded and the power flow has been solved. The system has converged after 2 iterations. The total load is 3466 kilowatts, with losses of 112.39 kilowatts. The voltage at bus \"rg60\" is 1.056 pu, which is above the upper limit of 1.05 pu and indicates an overvoltage violation. All other buses are within the acceptable voltage range."
+    },
+    {
+      "run_index": 3,
+      "wall_clock_time_s": 76.2338,
+      "time_to_first_token_s": 3.5173,
+      "round_trip_count": 2,
+      "tool_sequence": [
+        "load_solve_getvoltages"
+      ],
+      "total_eval_tokens": 145,
+      "total_prompt_tokens": 1702,
+      "ollama_eval_tokens_per_sec": 2.99,
+      "round_trips": [
+        {
+          "round_trip": 1,
+          "wall_duration_s": 17.1327,
+          "time_to_first_token_s": 3.5173,
+          "total_duration_ns": 15085457200,
+          "load_duration_ns": 21232500,
+          "prompt_eval_count": 547,
+          "prompt_eval_duration_ns": 1088757000,
+          "prompt_eval_tps": 502.41,
+          "eval_count": 41,
+          "eval_duration_ns": 13616547000,
+          "eval_tps": 3.01,
+          "tool_calls_detected": [
+            "load_solve_getvoltages"
+          ]
+        },
+        {
+          "round_trip": 2,
+          "wall_duration_s": 58.9965,
+          "time_to_first_token_s": 24.1657,
+          "total_duration_ns": 58992345100,
+          "load_duration_ns": 24026000,
+          "prompt_eval_count": 1155,
+          "prompt_eval_duration_ns": 24099122000,
+          "prompt_eval_tps": 47.93,
+          "eval_count": 104,
+          "eval_duration_ns": 34825015000,
+          "eval_tps": 2.99,
+          "tool_calls_detected": []
+        }
+      ],
+      "memory_info": [
+        {
+          "name": "qwen2.5-coder:7b",
+          "model": "qwen2.5-coder:7b",
+          "size": 5455793356,
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "7.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-09-26T23:50:03.6348506+05:00",
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "final_answer": "The 13-bus feeder has been loaded and the power flow has been solved. The system has converged after 2 iterations. The total load is 3466 kilowatts, with losses of 112.39 kilowatts. The voltage at bus \"rg60\" is 1.056 pu, which is above the upper limit of 1.05 pu and indicates an overvoltage violation. All other buses are within the acceptable voltage range."
+    }
+  ]
+}

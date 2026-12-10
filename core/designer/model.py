@@ -1,0 +1,236 @@
+# Ported from opendss-designer src/opendss_designer/core/model.py (v0.6.0). See docs/investigations/designer_gui_survey.md.
+"""Pydantic schema for the circuit model exchanged with the frontend.
+
+The frontend zustand store is the canonical model; every request carries the
+full circuit. Element parameters are kept as open dicts (validated for the
+fields the compiler needs) so the frontend can add fields without a lockstep
+schema change.
+"""
+from __future__ import annotations
+
+from typing import Annotated, Any, Literal
+
+from pydantic import BaseModel, Field, model_serializer
+from pydantic.functional_serializers import SerializerFunctionWrapHandler
+
+# Structural ceilings that apply in every mode. These are not the demo limits
+# (see settings.Settings / validate.py, which sit far below these); they exist
+# so a malformed or hostile payload fails as a clean 422 instead of an OOM.
+MAX_NODES = 100_000
+MAX_EDGES = 200_000
+MAX_SHAPES = 1_000
+MAX_SHAPE_POINTS = 1_000_000
+MAX_CURVES = 200
+MAX_CURVE_POINTS = 200
+MAX_LINE_CODES = 2_000
+MAX_PASSTHROUGH = 20_000
+MAX_PASSTHROUGH_TEXT = 20_000
+MAX_COMMENT_TEXT = 4_000
+
+NodeType = Literal["vsource", "busbar", "transformer", "load", "breaker",
+                   "capacitor", "reactor", "generator", "pvsystem", "storage",
+                   "regulator", "fuse", "recloser", "relay", "ground"]
+EdgeType = Literal["wire", "line"]
+
+
+class Position(BaseModel):
+    x: float = 0.0
+    y: float = 0.0
+
+
+class CircuitNode(BaseModel):
+    id: str
+    type: NodeType
+    position: Position | None = None
+    width: float | None = None
+    height: float | None = None
+    rotation: float = 0.0
+    params: dict[str, Any] = Field(default_factory=dict)
+
+    @model_serializer(mode="wrap")
+    def _serialize_rotation(
+        self,
+        handler: SerializerFunctionWrapHandler,
+    ) -> dict[str, Any]:
+        data = handler(self)
+        if self.rotation == 0.0:
+            data.pop("rotation", None)
+        return data
+
+
+class CircuitEdge(BaseModel):
+    id: str
+    type: EdgeType = "wire"
+    source: str
+    sourceHandle: str | None = None
+    target: str
+    targetHandle: str | None = None
+    params: dict[str, Any] = Field(default_factory=dict)
+    # User-placed routing points (diagram cosmetics only; no electrical meaning).
+    waypoints: list[Position] | None = None
+
+
+class LoadShapeSpec(BaseModel):
+    """A named multiplier curve assignable to loads/PV/storage (daily+yearly).
+
+    All kinds compile to OpenDSS `loadshape` objects; `kind` only drives the
+    UI (library tabs, per-element dropdown filtering) and validation warnings.
+    """
+    kind: Literal["load", "irradiance"] = "load"
+    intervalMin: float = 60.0  # minutes per point (60 or 15)
+    points: Annotated[list[float],
+                      Field(max_length=MAX_SHAPE_POINTS)] = Field(default_factory=list)
+    # Provenance tag, e.g. "csv", "nrel:resstock/3a/single-family_detached",
+    # or "nsrdb:39.74,-104.99/2018".
+    source: str | None = None
+
+
+class TccCurveSpec(BaseModel):
+    """A user-defined time-current curve: multiples of the device's pickup
+    against seconds to operate, the same shape the engine's built-in curves
+    have. Points are plotted and interpolated in the order given."""
+    multiples: Annotated[list[float],
+                         Field(max_length=MAX_CURVE_POINTS)] = Field(default_factory=list)
+    seconds: Annotated[list[float],
+                       Field(max_length=MAX_CURVE_POINTS)] = Field(default_factory=list)
+    # Where it came from, e.g. a manufacturer and link size.
+    source: str | None = None
+
+
+Matrix = list[list[float]]
+
+
+class LineCodeSpec(BaseModel):
+    """A conductor definition lines refer to by name: OpenDSS's `LineCode`.
+
+    Either a full phase impedance matrix (`rmatrix`/`xmatrix`, optionally
+    `cmatrix`, each `nphases` square, ohms and nF per `units`) or the
+    sequence values `r1 x1 r0 x0` (with optional `c1 c0`) that the engine
+    expands to a matrix itself. A real feeder is almost always the first
+    kind, and the matrix is the whole point: it carries the mutual coupling
+    between phases that four sequence numbers cannot.
+    """
+    nphases: int = 3
+    units: str = "km"
+    rmatrix: Matrix | None = None
+    xmatrix: Matrix | None = None
+    cmatrix: Matrix | None = None
+    r1: float | None = None
+    x1: float | None = None
+    r0: float | None = None
+    x0: float | None = None
+    c1: float | None = None
+    c0: float | None = None
+    normamps: float | None = None
+    # Where it came from: "imported", "typed in", "geometry:<name>" (built by
+    # the engine from a LineGeometry the file defined), "preset:<code>".
+    source: str | None = None
+
+    @property
+    def is_matrix(self) -> bool:
+        return self.rmatrix is not None and self.xmatrix is not None
+
+
+class PassthroughSpec(BaseModel):
+    """An element from an imported .dss file the editor does not model,
+    kept verbatim: its `New` line, then any `Edit`s of it. See
+    core/passthrough.py for what is kept and when it runs."""
+    # "Monitor.m1", as the file spelled it.
+    name: Annotated[str, Field(max_length=256)]
+    text: Annotated[str, Field(max_length=MAX_PASSTHROUGH_TEXT)]
+
+
+class Circuit(BaseModel):
+    version: int = 1
+    name: str = "circuit"
+    nodes: Annotated[list[CircuitNode],
+                     Field(max_length=MAX_NODES)] = Field(default_factory=list)
+    edges: Annotated[list[CircuitEdge],
+                     Field(max_length=MAX_EDGES)] = Field(default_factory=list)
+    # Persisted names for implicit junction buses, keyed by a stable group
+    # fingerprint (lexicographically smallest terminal key in the group).
+    busNames: dict[str, str] = Field(default_factory=dict)
+    #: The system base frequency, emitted as `set defaultbasefrequency=`. It belongs to
+    #: the whole circuit rather than to any one element, which is why it lives here and
+    #: not in a node's params.
+    base_frequency: float = 60.0
+    #: The solution algorithm. NewtonRaphson converges in far fewer iterations than
+    #: OpenDSS's default Normal (fixed-point) mode, at the cost of a Jacobian and less
+    #: robustness at badly-conditioned points. Whole-circuit, like the base frequency.
+    algorithm: str = "NewtonRaphson"
+    #: Solution tolerance, per unit.
+    tolerance: float = 0.0001
+    #: Iteration cap.
+    max_iterations: int = 100
+    # Circuit-level loadshape library, keyed by shape name.
+    loadShapes: Annotated[dict[str, LoadShapeSpec],
+                          Field(max_length=MAX_SHAPES)] = Field(default_factory=dict)
+    # Circuit-level time-current curve library, keyed by curve name. The engine
+    # ships ten curves of its own; these are the ones a user adds.
+    tccCurves: Annotated[dict[str, TccCurveSpec],
+                         Field(max_length=MAX_CURVES)] = Field(default_factory=dict)
+    # Circuit-level conductor library, keyed by line-code name. Lines with a
+    # `linecode` param naming an entry take their impedance from it.
+    lineCodes: Annotated[dict[str, LineCodeSpec],
+                         Field(max_length=MAX_LINE_CODES)] = Field(default_factory=dict)
+    # What an imported file said that the diagram does not show: elements
+    # of classes the editor does not model, and comments. Written back on
+    # export; passthrough elements also run in solves when safe.
+    passthrough: Annotated[list[PassthroughSpec],
+                           Field(max_length=MAX_PASSTHROUGH)] = Field(default_factory=list)
+    # Comment lines, keyed by lowercase "class.name" ("circuit" for the
+    # file's header), written above that element on export.
+    comments: Annotated[dict[str, Annotated[str, Field(max_length=MAX_COMMENT_TEXT)]],
+                        Field(max_length=MAX_NODES)] = Field(default_factory=dict)
+
+
+class Issue(BaseModel):
+    severity: Literal["error", "warning"]
+    code: str
+    message: str
+    nodeId: str | None = None
+    edgeId: str | None = None
+
+
+# Handles each node type exposes, by convention shared with the frontend.
+# Busbars have dynamic handles (b0..bN); any handle on a busbar is the same
+# electrical bus, so the specific id never matters to the backend.
+NODE_TERMINALS: dict[str, list[str]] = {
+    "vsource": ["t1"],
+    "load": ["t1"],
+    "transformer": ["t1", "t2"],
+    "regulator": ["t1", "t2"],
+    "breaker": ["t1", "t2"],
+    "fuse": ["t1", "t2"],
+    "recloser": ["t1", "t2"],
+    "relay": ["t1", "t2"],
+    "capacitor": ["t1"],
+    "reactor": ["t1"],
+    "generator": ["t1"],
+    "pvsystem": ["t1"],
+    "storage": ["t1"],
+    "ground": ["t1"],
+}
+
+
+def winding_count(params: dict) -> int:
+    """How many windings a transformer's params describe. Accepts both
+    spellings of `windings`: a list of winding dicts (count = len) and the
+    plain integer the properties panel writes (count = that integer).
+    Absent, a bool, or any other nonsense counts as two."""
+    windings = params.get("windings")
+    if isinstance(windings, list):
+        return len(windings)
+    if isinstance(windings, int) and not isinstance(windings, bool) and windings >= 2:
+        return windings
+    return 2
+
+
+def node_terminals(node: CircuitNode) -> list[str]:
+    """The handles a node exposes. Fixed per type, except a transformer,
+    which grows a third terminal (t3) for a tertiary winding. Busbars are
+    dynamic and return an empty list, as in NODE_TERMINALS."""
+    base = NODE_TERMINALS.get(node.type, [])
+    if node.type == "transformer" and winding_count(node.params) == 3:
+        return [*base, "t3"]
+    return base

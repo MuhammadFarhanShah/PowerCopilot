@@ -1,0 +1,880 @@
+{
+  "in_app": [
+    {
+      "name": "inspect_bus",
+      "description": "Return detailed live state for one bus: per-phase voltage in pu and kV, base kV, all connected elements, and any voltage violation severity. Read-only; does not re-solve.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus name to inspect (for example '634', 'sourcebus').",
+            "title": "Bus",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bus"
+        ],
+        "title": "inspect_busArguments",
+        "type": "object"
+      },
+      "tier": "core"
+    },
+    {
+      "name": "inspect_element",
+      "description": "Return detailed live state for one element: class, terminal buses, enabled state, key property descriptions, P/Q/I, loading percentage, tap for regulators, kvar and state for capacitors and reactors. Read-only; does not re-solve.",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "Element full name (for example 'Transformer.sub', 'Capacitor.cap1', 'Load.634'). Use an exact or close match; unknown names return hints.",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "inspect_elementArguments",
+        "type": "object"
+      },
+      "tier": "core"
+    },
+    {
+      "name": "find_buses",
+      "description": "Find buses that match voltage, base kV, or name filters. Results are sorted by voltage deviation from nominal and capped. Read-only; does not re-solve.",
+      "inputSchema": {
+        "properties": {
+          "min_pu": {
+            "default": null,
+            "description": "Minimum per-phase voltage in pu (inclusive).",
+            "title": "Min Pu",
+            "type": "number"
+          },
+          "max_pu": {
+            "default": null,
+            "description": "Maximum per-phase voltage in pu (inclusive).",
+            "title": "Max Pu",
+            "type": "number"
+          },
+          "base_kv": {
+            "default": null,
+            "description": "Filter by base kV (within 0.001 kV tolerance).",
+            "title": "Base Kv",
+            "type": "number"
+          },
+          "name_contains": {
+            "default": "",
+            "description": "Substring to match against bus names (case-insensitive).",
+            "title": "Name Contains",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Maximum number of results to return (default: 20, max: 50).",
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "find_busesArguments",
+        "type": "object"
+      },
+      "tier": "core"
+    },
+    {
+      "name": "find_elements",
+      "description": "Find elements that match class, bus, name, or loading filters. Results are sorted by loading when a loading filter is used, and capped. Read-only; does not re-solve.",
+      "inputSchema": {
+        "properties": {
+          "element_class": {
+            "default": "",
+            "description": "Element class to filter by (for example 'Line', 'Transformer', 'Capacitor', 'Load', 'RegControl'). Case-insensitive.",
+            "title": "Element Class",
+            "type": "string"
+          },
+          "bus": {
+            "default": "",
+            "description": "Filter by bus name or bus number (case-insensitive substring).",
+            "title": "Bus",
+            "type": "string"
+          },
+          "name_contains": {
+            "default": "",
+            "description": "Substring to match against element full names (case-insensitive).",
+            "title": "Name Contains",
+            "type": "string"
+          },
+          "min_loading_pct": {
+            "default": null,
+            "description": "Minimum loading percentage (inclusive).",
+            "title": "Min Loading Pct",
+            "type": "number"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Maximum number of results to return (default: 20, max: 50).",
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "find_elementsArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "trace_network",
+      "description": "Trace network connectivity from a bus: upstream, downstream, path_to_source, or neighbors. Returns buses, elements along the path, and total downstream kW/kvar. Warns if the network is meshed or has islands. Read-only; does not re-solve.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus name to trace from (for example '671', 'sourcebus').",
+            "title": "Bus",
+            "type": "string"
+          },
+          "mode": {
+            "description": "Trace direction: upstream, downstream, path_to_source, or neighbors.",
+            "title": "Mode",
+            "type": "string"
+          },
+          "max_depth": {
+            "default": null,
+            "description": "Maximum hops for neighbors mode (default: 1).",
+            "title": "Max Depth",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bus",
+          "mode"
+        ],
+        "title": "trace_networkArguments",
+        "type": "object"
+      },
+      "tier": "core"
+    },
+    {
+      "name": "set_regulator_tap",
+      "description": "Set an absolute tap position on one voltage regulator. The tap range is validated against the regulator's own limits. The circuit is re-solved automatically and a before/after delta is returned.",
+      "inputSchema": {
+        "properties": {
+          "regulator": {
+            "description": "Regulator name (for example 'reg1'). Use an exact or close match.",
+            "title": "Regulator",
+            "type": "string"
+          },
+          "tap": {
+            "description": "Absolute tap number to apply (integer within the regulator's min/max).",
+            "title": "Tap",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "regulator",
+          "tap"
+        ],
+        "title": "set_regulator_tapArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "add_capacitor",
+      "description": "Add a shunt capacitor at a bus. kvar and bus are the only required inputs; kV, phases and connection are derived from the bus. A unique ai_-prefixed name is chosen automatically. The circuit is re-solved and a delta returned.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus name to place the capacitor on (for example '675', '611').",
+            "title": "Bus",
+            "type": "string"
+          },
+          "kvar": {
+            "description": "Capacitor rating in kilovars.",
+            "title": "Kvar",
+            "type": "number"
+          }
+        },
+        "required": [
+          "bus",
+          "kvar"
+        ],
+        "title": "add_capacitorArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "add_reactor",
+      "description": "Add a shunt reactor at a bus. kvar and bus are the only required inputs; kV is derived from the bus base kV. A unique ai_-prefixed name is chosen automatically. The circuit is re-solved and a delta returned.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus name to place the reactor on (for example 'rg60', '671').",
+            "title": "Bus",
+            "type": "string"
+          },
+          "kvar": {
+            "description": "Reactor rating in kilovars.",
+            "title": "Kvar",
+            "type": "number"
+          }
+        },
+        "required": [
+          "bus",
+          "kvar"
+        ],
+        "title": "add_reactorArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "add_der",
+      "description": "Add a DER generator at a bus (T10). kW and bus are the only required inputs; an optional power factor defaults to 1.0. kV, phases, connection and a unique ai_-prefixed name are derived. Uses a constant-kW model (steady-state snapshot), not PVSystem. The circuit is re-solved and a delta plus the full element name are returned.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus name to place the DER on (for example '675', '611').",
+            "title": "Bus",
+            "type": "string"
+          },
+          "kw": {
+            "description": "DER active power rating in kilowatts.",
+            "title": "Kw",
+            "type": "number"
+          },
+          "pf": {
+            "default": 1.0,
+            "description": "Power factor; 1.0 means real power only.",
+            "title": "Pf",
+            "type": "number"
+          }
+        },
+        "required": [
+          "bus",
+          "kw"
+        ],
+        "title": "add_derArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "remove_shunt",
+      "description": "Remove a shunt element (capacitor or reactor) by disabling it. Elements created by AI are disabled; drawn elements are disabled but kept. OpenDSS cannot delete elements, so disable is the only available operation.",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "Element full name (for example 'Capacitor.cap1', 'Reactor.ovm_rg60').",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "remove_shuntArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "run_skill",
+      "description": "Run a registered skill \u2014 the single gateway the LLM uses to reach any multi-step analysis or fix (for example overvoltage mitigation, capacitor placement, or voltage-violation analysis). The skill parameter must be a skill ID from the catalog; params are intent-level (target bus, objective, limits). The circuit on screen is already loaded and solved. Skills are never registered individually as tools.",
+      "inputSchema": {
+        "properties": {
+          "skill": {
+            "description": "Skill ID from the skill catalog (e.g. 'capacitor_placement_optimization').",
+            "title": "Skill",
+            "type": "string"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Intent-level parameters for the skill (e.g. {'target_bus': '671', 'objective': 'both'}). Omit to use default parameters.",
+            "title": "Params"
+          }
+        },
+        "required": [
+          "skill"
+        ],
+        "title": "run_skillArguments",
+        "type": "object"
+      },
+      "tier": "core"
+    },
+    {
+      "name": "run_fault_study",
+      "description": "Run a short-circuit fault study at one bus on the loaded circuit. Returns the per-phase fault current (kA), the fault type, the faulted bus, and the bus voltage during the fault. Read-only; the circuit is restored to its pre-fault state afterwards.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus to apply the fault at (for example '632', 'sourcebus').",
+            "title": "Bus",
+            "type": "string"
+          },
+          "fault_type": {
+            "description": "Fault kind: '3ph' three-phase, 'slg' single line-to-ground, 'll' line-to-line, 'llg' double line-to-ground.",
+            "enum": [
+              "3ph",
+              "slg",
+              "ll",
+              "llg"
+            ],
+            "title": "Fault Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bus",
+          "fault_type"
+        ],
+        "title": "run_fault_studyArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "query_qsts_result",
+      "description": "Read one summary value from the stored time-series (QSTS) result of the last daily_voltage_study run: 'min' or 'max' voltage (pu), 'losses' (kWh), 'violations', or 'at_hour' (needs hour). Optional bus narrows the answer to one bus. Read-only; the full per-step series stays in core and is never returned. Does not modify the circuit.",
+      "inputSchema": {
+        "properties": {
+          "metric": {
+            "description": "Which summary value to read: 'min', 'max', 'losses', 'violations' or 'at_hour'.",
+            "title": "Metric",
+            "type": "string"
+          },
+          "bus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional bus name to narrow the answer to one bus.",
+            "title": "Bus"
+          },
+          "hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Hour of the study (0-23); required for metric 'at_hour'.",
+            "title": "Hour"
+          }
+        },
+        "required": [
+          "metric"
+        ],
+        "title": "query_qsts_resultArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    }
+  ],
+  "standalone": [
+    {
+      "name": "load_circuit",
+      "description": "Load an OpenDSS circuit file from the allowed circuits directory.",
+      "inputSchema": {
+        "properties": {
+          "circuit_name": {
+            "description": "Path to the .dss circuit file relative to the allowed circuits directory.",
+            "title": "Circuit Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "circuit_name"
+        ],
+        "title": "load_circuitArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "solve_powerflow",
+      "description": "Execute power flow solution on the currently loaded circuit.",
+      "inputSchema": {
+        "properties": {},
+        "title": "solve_powerflowArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "get_all_bus_voltages",
+      "description": "Read per-unit voltage summary and all bus voltages with violation checks. For a highest/lowest voltage question read summary.max_pu with summary.max_bus, and summary.min_pu with summary.min_bus: those are the extremes of the circuit. The 'buses' map holds ONE value per bus and labels it neither low nor high, so never answer a highest/lowest question by ranking it.",
+      "inputSchema": {
+        "properties": {
+          "max_buses": {
+            "default": 50,
+            "description": "Maximum number of bus voltages to return in detail (default: 50).",
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Max Buses",
+            "type": "integer"
+          }
+        },
+        "title": "get_all_bus_voltagesArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "load_solve_getvoltages",
+      "description": "Load a circuit, solve power flow, and return compact bus voltages in one call. Omit circuit_name to reuse the circuit that is already loaded.",
+      "inputSchema": {
+        "properties": {
+          "circuit_name": {
+            "default": "",
+            "description": "Path to the .dss circuit file relative to the allowed circuits directory. Omit to reuse the currently loaded circuit.",
+            "title": "Circuit Name",
+            "type": "string"
+          },
+          "max_buses": {
+            "default": 50,
+            "description": "Maximum number of bus voltages to return in detail (default: 50).",
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Max Buses",
+            "type": "integer"
+          }
+        },
+        "title": "load_solve_getvoltagesArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "mitigate_overvoltage",
+      "description": "Fix an overvoltage bus with the smallest safe change: lower regulator taps first, then add a shunt reactor at that bus, then reduce a capacitor bank. Every candidate is checked against the whole circuit before it is kept. It takes its own full-circuit baseline first, so call it directly - no prior voltage read is needed. Set apply=false to evaluate and report without changing anything. When a change IS kept it applies to the live session only: the .dss file on disk is not written to, and reloading the circuit restores the original. Never tell the user the change was saved to a file.",
+      "inputSchema": {
+        "properties": {
+          "target_bus": {
+            "default": "",
+            "description": "Bus to fix (for example 'rg60'). Omit to use the bus with the worst overvoltage violation.",
+            "title": "Target Bus",
+            "type": "string"
+          },
+          "apply": {
+            "default": true,
+            "description": "False = dry run: evaluate and report the fix without keeping it.",
+            "title": "Apply",
+            "type": "boolean"
+          }
+        },
+        "title": "mitigate_overvoltageArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "inspect_bus",
+      "description": "Return detailed live state for one bus: per-phase voltage in pu and kV, base kV, all connected elements, and any voltage violation severity. Read-only; does not re-solve.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus name to inspect (for example '634', 'sourcebus').",
+            "title": "Bus",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bus"
+        ],
+        "title": "inspect_busArguments",
+        "type": "object"
+      },
+      "tier": "core"
+    },
+    {
+      "name": "inspect_element",
+      "description": "Return detailed live state for one element: class, terminal buses, enabled state, key property descriptions, P/Q/I, loading percentage, tap for regulators, kvar and state for capacitors and reactors. Read-only; does not re-solve.",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "Element full name (for example 'Transformer.sub', 'Capacitor.cap1', 'Load.634'). Use an exact or close match; unknown names return hints.",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "inspect_elementArguments",
+        "type": "object"
+      },
+      "tier": "core"
+    },
+    {
+      "name": "find_buses",
+      "description": "Find buses that match voltage, base kV, or name filters. Results are sorted by voltage deviation from nominal and capped. Read-only; does not re-solve.",
+      "inputSchema": {
+        "properties": {
+          "min_pu": {
+            "default": null,
+            "description": "Minimum per-phase voltage in pu (inclusive).",
+            "title": "Min Pu",
+            "type": "number"
+          },
+          "max_pu": {
+            "default": null,
+            "description": "Maximum per-phase voltage in pu (inclusive).",
+            "title": "Max Pu",
+            "type": "number"
+          },
+          "base_kv": {
+            "default": null,
+            "description": "Filter by base kV (within 0.001 kV tolerance).",
+            "title": "Base Kv",
+            "type": "number"
+          },
+          "name_contains": {
+            "default": "",
+            "description": "Substring to match against bus names (case-insensitive).",
+            "title": "Name Contains",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Maximum number of results to return (default: 20, max: 50).",
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "find_busesArguments",
+        "type": "object"
+      },
+      "tier": "core"
+    },
+    {
+      "name": "find_elements",
+      "description": "Find elements that match class, bus, name, or loading filters. Results are sorted by loading when a loading filter is used, and capped. Read-only; does not re-solve.",
+      "inputSchema": {
+        "properties": {
+          "element_class": {
+            "default": "",
+            "description": "Element class to filter by (for example 'Line', 'Transformer', 'Capacitor', 'Load', 'RegControl'). Case-insensitive.",
+            "title": "Element Class",
+            "type": "string"
+          },
+          "bus": {
+            "default": "",
+            "description": "Filter by bus name or bus number (case-insensitive substring).",
+            "title": "Bus",
+            "type": "string"
+          },
+          "name_contains": {
+            "default": "",
+            "description": "Substring to match against element full names (case-insensitive).",
+            "title": "Name Contains",
+            "type": "string"
+          },
+          "min_loading_pct": {
+            "default": null,
+            "description": "Minimum loading percentage (inclusive).",
+            "title": "Min Loading Pct",
+            "type": "number"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Maximum number of results to return (default: 20, max: 50).",
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "find_elementsArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "trace_network",
+      "description": "Trace network connectivity from a bus: upstream, downstream, path_to_source, or neighbors. Returns buses, elements along the path, and total downstream kW/kvar. Warns if the network is meshed or has islands. Read-only; does not re-solve.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus name to trace from (for example '671', 'sourcebus').",
+            "title": "Bus",
+            "type": "string"
+          },
+          "mode": {
+            "description": "Trace direction: upstream, downstream, path_to_source, or neighbors.",
+            "title": "Mode",
+            "type": "string"
+          },
+          "max_depth": {
+            "default": null,
+            "description": "Maximum hops for neighbors mode (default: 1).",
+            "title": "Max Depth",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bus",
+          "mode"
+        ],
+        "title": "trace_networkArguments",
+        "type": "object"
+      },
+      "tier": "core"
+    },
+    {
+      "name": "set_regulator_tap",
+      "description": "Set an absolute tap position on one voltage regulator. The tap range is validated against the regulator's own limits. The circuit is re-solved automatically and a before/after delta is returned.",
+      "inputSchema": {
+        "properties": {
+          "regulator": {
+            "description": "Regulator name (for example 'reg1'). Use an exact or close match.",
+            "title": "Regulator",
+            "type": "string"
+          },
+          "tap": {
+            "description": "Absolute tap number to apply (integer within the regulator's min/max).",
+            "title": "Tap",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "regulator",
+          "tap"
+        ],
+        "title": "set_regulator_tapArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "add_capacitor",
+      "description": "Add a shunt capacitor at a bus. kvar and bus are the only required inputs; kV, phases and connection are derived from the bus. A unique ai_-prefixed name is chosen automatically. The circuit is re-solved and a delta returned.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus name to place the capacitor on (for example '675', '611').",
+            "title": "Bus",
+            "type": "string"
+          },
+          "kvar": {
+            "description": "Capacitor rating in kilovars.",
+            "title": "Kvar",
+            "type": "number"
+          }
+        },
+        "required": [
+          "bus",
+          "kvar"
+        ],
+        "title": "add_capacitorArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "add_reactor",
+      "description": "Add a shunt reactor at a bus. kvar and bus are the only required inputs; kV is derived from the bus base kV. A unique ai_-prefixed name is chosen automatically. The circuit is re-solved and a delta returned.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus name to place the reactor on (for example 'rg60', '671').",
+            "title": "Bus",
+            "type": "string"
+          },
+          "kvar": {
+            "description": "Reactor rating in kilovars.",
+            "title": "Kvar",
+            "type": "number"
+          }
+        },
+        "required": [
+          "bus",
+          "kvar"
+        ],
+        "title": "add_reactorArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "add_der",
+      "description": "Add a DER generator at a bus (T10). kW and bus are the only required inputs; an optional power factor defaults to 1.0. kV, phases, connection and a unique ai_-prefixed name are derived. Uses a constant-kW model (steady-state snapshot), not PVSystem. The circuit is re-solved and a delta plus the full element name are returned.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus name to place the DER on (for example '675', '611').",
+            "title": "Bus",
+            "type": "string"
+          },
+          "kw": {
+            "description": "DER active power rating in kilowatts.",
+            "title": "Kw",
+            "type": "number"
+          },
+          "pf": {
+            "default": 1.0,
+            "description": "Power factor; 1.0 means real power only.",
+            "title": "Pf",
+            "type": "number"
+          }
+        },
+        "required": [
+          "bus",
+          "kw"
+        ],
+        "title": "add_derArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "remove_shunt",
+      "description": "Remove a shunt element (capacitor or reactor) by disabling it. Elements created by AI are disabled; drawn elements are disabled but kept. OpenDSS cannot delete elements, so disable is the only available operation.",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "description": "Element full name (for example 'Capacitor.cap1', 'Reactor.ovm_rg60').",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "remove_shuntArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "run_skill",
+      "description": "Run a registered skill \u2014 the single gateway the LLM uses to reach any multi-step analysis or fix (for example overvoltage mitigation, capacitor placement, or voltage-violation analysis). The skill parameter must be a skill ID from the catalog; params are intent-level (target bus, objective, limits). The circuit on screen is already loaded and solved. Skills are never registered individually as tools.",
+      "inputSchema": {
+        "properties": {
+          "skill": {
+            "description": "Skill ID from the skill catalog (e.g. 'capacitor_placement_optimization').",
+            "title": "Skill",
+            "type": "string"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Intent-level parameters for the skill (e.g. {'target_bus': '671', 'objective': 'both'}). Omit to use default parameters.",
+            "title": "Params"
+          }
+        },
+        "required": [
+          "skill"
+        ],
+        "title": "run_skillArguments",
+        "type": "object"
+      },
+      "tier": "core"
+    },
+    {
+      "name": "run_fault_study",
+      "description": "Run a short-circuit fault study at one bus on the loaded circuit. Returns the per-phase fault current (kA), the fault type, the faulted bus, and the bus voltage during the fault. Read-only; the circuit is restored to its pre-fault state afterwards.",
+      "inputSchema": {
+        "properties": {
+          "bus": {
+            "description": "Bus to apply the fault at (for example '632', 'sourcebus').",
+            "title": "Bus",
+            "type": "string"
+          },
+          "fault_type": {
+            "description": "Fault kind: '3ph' three-phase, 'slg' single line-to-ground, 'll' line-to-line, 'llg' double line-to-ground.",
+            "enum": [
+              "3ph",
+              "slg",
+              "ll",
+              "llg"
+            ],
+            "title": "Fault Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bus",
+          "fault_type"
+        ],
+        "title": "run_fault_studyArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    },
+    {
+      "name": "query_qsts_result",
+      "description": "Read one summary value from the stored time-series (QSTS) result of the last daily_voltage_study run: 'min' or 'max' voltage (pu), 'losses' (kWh), 'violations', or 'at_hour' (needs hour). Optional bus narrows the answer to one bus. Read-only; the full per-step series stays in core and is never returned. Does not modify the circuit.",
+      "inputSchema": {
+        "properties": {
+          "metric": {
+            "description": "Which summary value to read: 'min', 'max', 'losses', 'violations' or 'at_hour'.",
+            "title": "Metric",
+            "type": "string"
+          },
+          "bus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional bus name to narrow the answer to one bus.",
+            "title": "Bus"
+          },
+          "hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Hour of the study (0-23); required for metric 'at_hour'.",
+            "title": "Hour"
+          }
+        },
+        "required": [
+          "metric"
+        ],
+        "title": "query_qsts_resultArguments",
+        "type": "object"
+      },
+      "tier": "extended"
+    }
+  ]
+}

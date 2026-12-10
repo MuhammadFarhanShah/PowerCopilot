@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "name": "ground-node-fixture",
+  "nodes": [
+    {"id": "src", "type": "vsource", "position": {"x": 0, "y": 0},
+     "params": {"name": "src", "basekv": 12.47}},
+    {"id": "bus", "type": "busbar", "position": {"x": 0, "y": 100},
+     "params": {"name": "bus"}},
+    {"id": "cap", "type": "capacitor", "position": {"x": 100, "y": 100},
+     "params": {"name": "cap", "phases": 3, "conn": "delta",
+                "kv": 12.47, "kvar": 300}},
+    {"id": "gnd", "type": "ground", "position": {"x": 100, "y": 160},
+     "params": {}}
+  ],
+  "edges": [
+    {"id": "e1", "type": "wire", "source": "src", "sourceHandle": "t1",
+     "target": "bus", "targetHandle": "b0", "params": {}},
+    {"id": "e2", "type": "wire", "source": "bus", "sourceHandle": "c0",
+     "target": "cap", "targetHandle": "t1", "params": {}},
+    {"id": "e3", "type": "wire", "source": "cap", "sourceHandle": "neutral",
+     "target": "gnd", "targetHandle": "t1", "params": {}}
+  ],
+  "busNames": {},
+  "loadShapes": {},
+  "lineCodes": {},
+  "passthrough": [],
+  "comments": {}
+}

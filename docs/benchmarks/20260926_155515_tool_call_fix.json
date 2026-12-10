@@ -1,0 +1,610 @@
+{
+  "timestamp": "20260926_155515",
+  "label": "tool_call_fix",
+  "model": "qwen2.5-coder:7b",
+  "prompt": "Load the 13 bus feeder and tell me about voltage violations",
+  "num_runs": 3,
+  "host_info": {
+    "logical_cpus": 16,
+    "physical_cpus": 12,
+    "note": "Logical CPU count via os.cpu_count(); physical CPU cores via Win32_Processor query without external dependencies."
+  },
+  "aggregates": {
+    "wall_clock_time_s": {
+      "mean": 84.4468,
+      "median": 73.8462,
+      "min": 73.3074,
+      "max": 106.1868
+    },
+    "time_to_first_token_s": {
+      "mean": 13.0471,
+      "median": 2.4573,
+      "min": 2.3911,
+      "max": 34.2929
+    },
+    "eval_tokens_per_sec": {
+      "mean": 5.4967,
+      "median": 5.48,
+      "min": 5.47,
+      "max": 5.54
+    },
+    "round_trip_count": {
+      "mean": 9.0,
+      "median": 9.0,
+      "min": 9.0,
+      "max": 9.0
+    }
+  },
+  "runs": [
+    {
+      "run_index": 1,
+      "wall_clock_time_s": 106.1868,
+      "time_to_first_token_s": 34.2929,
+      "round_trip_count": 9,
+      "tool_sequence": [
+        "load_circuit",
+        "get_all_bus_voltages",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit"
+      ],
+      "total_eval_tokens": 257,
+      "total_prompt_tokens": 7250,
+      "ollama_eval_tokens_per_sec": 5.47,
+      "round_trips": [
+        {
+          "round_trip": 1,
+          "wall_duration_s": 43.2476,
+          "time_to_first_token_s": 34.2929,
+          "total_duration_ns": 41181823700,
+          "load_duration_ns": 22500266300,
+          "prompt_eval_count": 302,
+          "prompt_eval_duration_ns": 9586159000,
+          "prompt_eval_tps": 31.5,
+          "eval_count": 49,
+          "eval_duration_ns": 8987696000,
+          "eval_tps": 5.45,
+          "tool_calls_detected": [
+            "load_circuit",
+            "get_all_bus_voltages"
+          ]
+        },
+        {
+          "round_trip": 2,
+          "wall_duration_s": 9.5757,
+          "time_to_first_token_s": 4.5872,
+          "total_duration_ns": 9567249100,
+          "load_duration_ns": 51570800,
+          "prompt_eval_count": 487,
+          "prompt_eval_duration_ns": 4508443000,
+          "prompt_eval_tps": 108.02,
+          "eval_count": 26,
+          "eval_duration_ns": 4988088000,
+          "eval_tps": 5.21,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 3,
+          "wall_duration_s": 7.5329,
+          "time_to_first_token_s": 2.8158,
+          "total_duration_ns": 7530550800,
+          "load_duration_ns": 19150000,
+          "prompt_eval_count": 596,
+          "prompt_eval_duration_ns": 2782403000,
+          "prompt_eval_tps": 214.2,
+          "eval_count": 26,
+          "eval_duration_ns": 4716165000,
+          "eval_tps": 5.51,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 4,
+          "wall_duration_s": 7.3712,
+          "time_to_first_token_s": 2.7871,
+          "total_duration_ns": 7369476600,
+          "load_duration_ns": 7961600,
+          "prompt_eval_count": 705,
+          "prompt_eval_duration_ns": 2763210000,
+          "prompt_eval_tps": 255.14,
+          "eval_count": 26,
+          "eval_duration_ns": 4584156000,
+          "eval_tps": 5.67,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 5,
+          "wall_duration_s": 7.3807,
+          "time_to_first_token_s": 2.8077,
+          "total_duration_ns": 7379612300,
+          "load_duration_ns": 11496100,
+          "prompt_eval_count": 814,
+          "prompt_eval_duration_ns": 2782731000,
+          "prompt_eval_tps": 292.52,
+          "eval_count": 26,
+          "eval_duration_ns": 4572811000,
+          "eval_tps": 5.69,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 6,
+          "wall_duration_s": 7.7501,
+          "time_to_first_token_s": 2.8563,
+          "total_duration_ns": 7748252500,
+          "load_duration_ns": 16450900,
+          "prompt_eval_count": 923,
+          "prompt_eval_duration_ns": 2825561000,
+          "prompt_eval_tps": 326.66,
+          "eval_count": 26,
+          "eval_duration_ns": 4893665000,
+          "eval_tps": 5.31,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 7,
+          "wall_duration_s": 7.6582,
+          "time_to_first_token_s": 2.87,
+          "total_duration_ns": 7656769400,
+          "load_duration_ns": 7660700,
+          "prompt_eval_count": 1032,
+          "prompt_eval_duration_ns": 2847248000,
+          "prompt_eval_tps": 362.46,
+          "eval_count": 26,
+          "eval_duration_ns": 4788074000,
+          "eval_tps": 5.43,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 8,
+          "wall_duration_s": 7.631,
+          "time_to_first_token_s": 2.8825,
+          "total_duration_ns": 7629404700,
+          "load_duration_ns": 7600200,
+          "prompt_eval_count": 1141,
+          "prompt_eval_duration_ns": 2848972000,
+          "prompt_eval_tps": 400.5,
+          "eval_count": 26,
+          "eval_duration_ns": 4748374000,
+          "eval_tps": 5.48,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 9,
+          "wall_duration_s": 7.6616,
+          "time_to_first_token_s": 2.9582,
+          "total_duration_ns": 7660077300,
+          "load_duration_ns": 17086900,
+          "prompt_eval_count": 1250,
+          "prompt_eval_duration_ns": 2916645000,
+          "prompt_eval_tps": 428.57,
+          "eval_count": 26,
+          "eval_duration_ns": 4703940000,
+          "eval_tps": 5.53,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        }
+      ],
+      "memory_info": [
+        {
+          "name": "qwen2.5-coder:7b",
+          "model": "qwen2.5-coder:7b",
+          "size": 5062566870,
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "7.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-09-26T15:57:33.8393836+05:00",
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "final_answer": "(Execution halted: reached maximum tool call limit)"
+    },
+    {
+      "run_index": 2,
+      "wall_clock_time_s": 73.3074,
+      "time_to_first_token_s": 2.4573,
+      "round_trip_count": 9,
+      "tool_sequence": [
+        "load_circuit",
+        "get_all_bus_voltages",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit"
+      ],
+      "total_eval_tokens": 257,
+      "total_prompt_tokens": 7250,
+      "ollama_eval_tokens_per_sec": 5.54,
+      "round_trips": [
+        {
+          "round_trip": 1,
+          "wall_duration_s": 11.2948,
+          "time_to_first_token_s": 2.4573,
+          "total_duration_ns": 9241584800,
+          "load_duration_ns": 12940100,
+          "prompt_eval_count": 302,
+          "prompt_eval_duration_ns": 293679000,
+          "prompt_eval_tps": 1028.33,
+          "eval_count": 49,
+          "eval_duration_ns": 8837915000,
+          "eval_tps": 5.54,
+          "tool_calls_detected": [
+            "load_circuit",
+            "get_all_bus_voltages"
+          ]
+        },
+        {
+          "round_trip": 2,
+          "wall_duration_s": 8.8652,
+          "time_to_first_token_s": 4.3299,
+          "total_duration_ns": 8863306500,
+          "load_duration_ns": 6271300,
+          "prompt_eval_count": 487,
+          "prompt_eval_duration_ns": 4311393000,
+          "prompt_eval_tps": 112.96,
+          "eval_count": 26,
+          "eval_duration_ns": 4535433000,
+          "eval_tps": 5.73,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 3,
+          "wall_duration_s": 7.3399,
+          "time_to_first_token_s": 2.7347,
+          "total_duration_ns": 7337744800,
+          "load_duration_ns": 7777100,
+          "prompt_eval_count": 596,
+          "prompt_eval_duration_ns": 2714223000,
+          "prompt_eval_tps": 219.58,
+          "eval_count": 26,
+          "eval_duration_ns": 4604926000,
+          "eval_tps": 5.65,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 4,
+          "wall_duration_s": 7.3215,
+          "time_to_first_token_s": 2.7919,
+          "total_duration_ns": 7318948400,
+          "load_duration_ns": 16871000,
+          "prompt_eval_count": 705,
+          "prompt_eval_duration_ns": 2759506000,
+          "prompt_eval_tps": 255.48,
+          "eval_count": 26,
+          "eval_duration_ns": 4529127000,
+          "eval_tps": 5.74,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 5,
+          "wall_duration_s": 7.4746,
+          "time_to_first_token_s": 2.8547,
+          "total_duration_ns": 7473070400,
+          "load_duration_ns": 7213600,
+          "prompt_eval_count": 814,
+          "prompt_eval_duration_ns": 2833282000,
+          "prompt_eval_tps": 287.3,
+          "eval_count": 26,
+          "eval_duration_ns": 4619826000,
+          "eval_tps": 5.63,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 6,
+          "wall_duration_s": 7.547,
+          "time_to_first_token_s": 2.8237,
+          "total_duration_ns": 7545502100,
+          "load_duration_ns": 19264600,
+          "prompt_eval_count": 923,
+          "prompt_eval_duration_ns": 2789262000,
+          "prompt_eval_tps": 330.91,
+          "eval_count": 26,
+          "eval_duration_ns": 4723018000,
+          "eval_tps": 5.5,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 7,
+          "wall_duration_s": 7.5833,
+          "time_to_first_token_s": 2.8491,
+          "total_duration_ns": 7581287200,
+          "load_duration_ns": 8995600,
+          "prompt_eval_count": 1032,
+          "prompt_eval_duration_ns": 2824630000,
+          "prompt_eval_tps": 365.36,
+          "eval_count": 26,
+          "eval_duration_ns": 4733740000,
+          "eval_tps": 5.49,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 8,
+          "wall_duration_s": 7.755,
+          "time_to_first_token_s": 2.9115,
+          "total_duration_ns": 7753467200,
+          "load_duration_ns": 7098600,
+          "prompt_eval_count": 1141,
+          "prompt_eval_duration_ns": 2882212000,
+          "prompt_eval_tps": 395.88,
+          "eval_count": 26,
+          "eval_duration_ns": 4843116000,
+          "eval_tps": 5.37,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 9,
+          "wall_duration_s": 8.0504,
+          "time_to_first_token_s": 3.0623,
+          "total_duration_ns": 8049053200,
+          "load_duration_ns": 8137800,
+          "prompt_eval_count": 1250,
+          "prompt_eval_duration_ns": 3030983000,
+          "prompt_eval_tps": 412.41,
+          "eval_count": 26,
+          "eval_duration_ns": 4988206000,
+          "eval_tps": 5.21,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        }
+      ],
+      "memory_info": [
+        {
+          "name": "qwen2.5-coder:7b",
+          "model": "qwen2.5-coder:7b",
+          "size": 5062566870,
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "7.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-09-26T15:58:53.3528702+05:00",
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "final_answer": "(Execution halted: reached maximum tool call limit)"
+    },
+    {
+      "run_index": 3,
+      "wall_clock_time_s": 73.8462,
+      "time_to_first_token_s": 2.3911,
+      "round_trip_count": 9,
+      "tool_sequence": [
+        "load_circuit",
+        "get_all_bus_voltages",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit",
+        "load_circuit"
+      ],
+      "total_eval_tokens": 257,
+      "total_prompt_tokens": 7250,
+      "ollama_eval_tokens_per_sec": 5.48,
+      "round_trips": [
+        {
+          "round_trip": 1,
+          "wall_duration_s": 11.085,
+          "time_to_first_token_s": 2.3911,
+          "total_duration_ns": 9009066800,
+          "load_duration_ns": 9702900,
+          "prompt_eval_count": 302,
+          "prompt_eval_duration_ns": 291084000,
+          "prompt_eval_tps": 1037.5,
+          "eval_count": 49,
+          "eval_duration_ns": 8694273000,
+          "eval_tps": 5.64,
+          "tool_calls_detected": [
+            "load_circuit",
+            "get_all_bus_voltages"
+          ]
+        },
+        {
+          "round_trip": 2,
+          "wall_duration_s": 8.7806,
+          "time_to_first_token_s": 4.3008,
+          "total_duration_ns": 8778740900,
+          "load_duration_ns": 8253500,
+          "prompt_eval_count": 487,
+          "prompt_eval_duration_ns": 4279343000,
+          "prompt_eval_tps": 113.8,
+          "eval_count": 26,
+          "eval_duration_ns": 4479587000,
+          "eval_tps": 5.8,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 3,
+          "wall_duration_s": 7.2731,
+          "time_to_first_token_s": 2.7634,
+          "total_duration_ns": 7271444500,
+          "load_duration_ns": 9179200,
+          "prompt_eval_count": 596,
+          "prompt_eval_duration_ns": 2741028000,
+          "prompt_eval_tps": 217.44,
+          "eval_count": 26,
+          "eval_duration_ns": 4509389000,
+          "eval_tps": 5.77,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 4,
+          "wall_duration_s": 7.359,
+          "time_to_first_token_s": 2.7957,
+          "total_duration_ns": 7357558500,
+          "load_duration_ns": 8829500,
+          "prompt_eval_count": 705,
+          "prompt_eval_duration_ns": 2773314000,
+          "prompt_eval_tps": 254.21,
+          "eval_count": 26,
+          "eval_duration_ns": 4563020000,
+          "eval_tps": 5.7,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 5,
+          "wall_duration_s": 7.4849,
+          "time_to_first_token_s": 2.7993,
+          "total_duration_ns": 7483285400,
+          "load_duration_ns": 7682400,
+          "prompt_eval_count": 814,
+          "prompt_eval_duration_ns": 2769057000,
+          "prompt_eval_tps": 293.96,
+          "eval_count": 26,
+          "eval_duration_ns": 4685471000,
+          "eval_tps": 5.55,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 6,
+          "wall_duration_s": 7.4884,
+          "time_to_first_token_s": 2.8289,
+          "total_duration_ns": 7486784600,
+          "load_duration_ns": 7200300,
+          "prompt_eval_count": 923,
+          "prompt_eval_duration_ns": 2805433000,
+          "prompt_eval_tps": 329.0,
+          "eval_count": 26,
+          "eval_duration_ns": 4659715000,
+          "eval_tps": 5.58,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 7,
+          "wall_duration_s": 7.5882,
+          "time_to_first_token_s": 2.8931,
+          "total_duration_ns": 7585483100,
+          "load_duration_ns": 17736000,
+          "prompt_eval_count": 1032,
+          "prompt_eval_duration_ns": 2858373000,
+          "prompt_eval_tps": 361.04,
+          "eval_count": 26,
+          "eval_duration_ns": 4694830000,
+          "eval_tps": 5.54,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 8,
+          "wall_duration_s": 8.3054,
+          "time_to_first_token_s": 3.0085,
+          "total_duration_ns": 8303013800,
+          "load_duration_ns": 7425000,
+          "prompt_eval_count": 1141,
+          "prompt_eval_duration_ns": 2965672000,
+          "prompt_eval_tps": 384.74,
+          "eval_count": 26,
+          "eval_duration_ns": 5296195000,
+          "eval_tps": 4.91,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        },
+        {
+          "round_trip": 9,
+          "wall_duration_s": 8.402,
+          "time_to_first_token_s": 3.1064,
+          "total_duration_ns": 8400455200,
+          "load_duration_ns": 7666000,
+          "prompt_eval_count": 1250,
+          "prompt_eval_duration_ns": 3071108000,
+          "prompt_eval_tps": 407.02,
+          "eval_count": 26,
+          "eval_duration_ns": 5295631000,
+          "eval_tps": 4.91,
+          "tool_calls_detected": [
+            "load_circuit"
+          ]
+        }
+      ],
+      "memory_info": [
+        {
+          "name": "qwen2.5-coder:7b",
+          "model": "qwen2.5-coder:7b",
+          "size": 5062566870,
+          "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "7.6B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-09-26T16:00:12.6931589+05:00",
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "final_answer": "(Execution halted: reached maximum tool call limit)"
+    }
+  ]
+}
