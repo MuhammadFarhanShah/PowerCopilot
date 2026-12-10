@@ -18,8 +18,14 @@ All commands from the repo root, in PowerShell.
 
 ```powershell
 # One-time setup (Python 3.14 is tested)
-py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+DO THIS
+--------------------------------
+py -3.14 -m venv venv
+venv\Scripts\activate
+
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+------------------------------------------------
 
 # Run the editor (this is the window you want)
 .\.venv\Scripts\python.exe main.py
