@@ -6,11 +6,13 @@ An Autonomous Multi-agent Tool for Distribution Grid Modelling, Studies and Natu
 # One-time setup (Python 3.14 is required)
 DO THIS
 --------------------------------
+
 py -3.14 -m venv venv
 venv\Scripts\activate
 
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+
 ------------------------------------------------
 
 # Run the editor (this is the window you want)
