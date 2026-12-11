@@ -1,23 +1,9 @@
 # PowerCopilot
 
-A desktop one-line diagram editor for OpenDSS circuits, built with PySide6 (Qt 6).
+An Autonomous Multi-agent Tool for Distribution Grid Modelling, Studies and Natural Language Analysis
 
-> **Status: the editor is being rebuilt, step by step.** Steps 1-7 of the plan in
-> [`docs/ROADMAP.md`](docs/ROADMAP.md) are done. The window opens with an empty gridded
-> canvas that you can pan and zoom. You cannot yet place a symbol (step 8), wire one up
-> (step 9), or solve (step 11). `docs/CHECKLIST.md` tracks what is verified and
-> `docs/verify/` holds a plain-language guide per step.
->
-> The previous read-only viewer still exists as `app/main_window.py` and is no longer
-> launched; it is kept because the AI dock and the properties inspector are being
-> updated separately.
 
-## Quick Start
-
-All commands from the repo root, in PowerShell.
-
-```powershell
-# One-time setup (Python 3.14 is tested)
+# One-time setup (Python 3.14 is required)
 DO THIS
 --------------------------------
 py -3.14 -m venv venv
